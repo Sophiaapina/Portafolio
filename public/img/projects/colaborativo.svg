@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#1f2a44"/>
+<circle cx="970" cy="120" r="220" fill="#e67e22" opacity=".18"/>
+<circle cx="180" cy="590" r="260" fill="#e67e22" opacity=".12"/>
+<g fill="none" stroke="#e67e22" stroke-width="5" opacity=".8">
+<rect x="410" y="150" width="380" height="250" rx="22"/>
+<path d="M470 220h260M470 270h180M470 320h220"/>
+<circle cx="530" cy="465" r="42"/>
+<circle cx="670" cy="465" r="42"/>
+<path d="M572 465h56"/>
+</g>
+<g fill="#f7f5f0" font-family="Arial,sans-serif" text-anchor="middle">
+<text x="600" y="555" font-size="42" font-weight="bold">PROYECTO COLABORATIVO</text>
+<text x="600" y="600" font-size="25">Trabajo en equipo · Desarrollo</text>
+</g>
+</svg>

@@ -1,10 +1,10 @@
 export const site = {
   name: 'Sophia Frías',
-  role: 'Ingeniera en Sistemas',
+  role: 'Desarrolladora de software y proyectos digitales',
   description:
-    'Portafolio de Sophia Frías, ingeniera en sistemas. Conoce sus proyectos web y las formas de ponerte en contacto.',
+    'Portafolio de Sophia Frías, estudiante de Ingeniería en Sistemas y Gráficas Computacionales. Explora sus proyectos de software, desarrollo web, videojuegos y gráficos computacionales.',
   summary:
-    'Creo sitios web para dar forma a ideas y convertirlas en experiencias digitales.',
+    'Creo soluciones digitales combinando programación, creatividad y tecnología. Desarrollo proyectos web, aplicaciones, videojuegos y experiencias gráficas interactivas.',
   age: 26,
   birthday: '19 de agosto',
   email: 'sophialess6@live.com.mx',

@@ -369,3 +369,118 @@ body {
   .repo-grid { grid-template-columns: 1fr; }
   .github-projects-heading { align-items: flex-start; }
 }
+
+
+/* Portadas automáticas de los proyectos de GitHub */
+.repo-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  background: #eee;
+}
+
+
+.repo-cover-link {
+  display: block;
+  text-decoration: none;
+}
+
+.repo-cover-link .repo-cover {
+  display: block;
+  width: 100%;
+}
+
+.repo-collab-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 30px;
+}
+
+
+/* Portadas uniformes para las tarjetas de GitHub */
+.repo-cover-link {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.repo-cover-link .repo-cover,
+.repo-card > .repo-cover {
+  display: block;
+  width: 100%;
+  height: 190px;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center;
+  margin: 0 0 18px;
+  border-radius: 10px;
+}
+
+@media (max-width: 740px) {
+  .repo-cover-link .repo-cover,
+  .repo-card > .repo-cover {
+    height: 180px;
+  }
+}
+
+
+/* Navegación superior del portafolio */
+.portfolio-nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 0;
+  margin-bottom: 12px;
+}
+
+.portfolio-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 21px;
+  border: 1px solid var(--line, #d8d8d8);
+  border-radius: 999px;
+  color: var(--ink, #242424);
+  background: transparent;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.portfolio-nav-link:hover {
+  background: var(--ink, #242424);
+  color: white;
+  border-color: var(--ink, #242424);
+}
+
+.portfolio-nav-work {
+  background: var(--ink, #242424);
+  color: white;
+  border-color: var(--ink, #242424);
+}
+
+.portfolio-nav-work:hover {
+  background: transparent;
+  color: var(--ink, #242424);
+}
+
+@media (max-width: 740px) {
+  .portfolio-nav {
+    padding: 16px 0;
+    margin-bottom: 8px;
+  }
+
+  .portfolio-nav-link {
+    padding: 10px 17px;
+  }
+}
