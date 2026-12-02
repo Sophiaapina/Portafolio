@@ -74,17 +74,6 @@ const profiles = [
 function PortfolioHome() {
   return (
     <div className="container">
-      <nav className="portfolio-nav" aria-label="Navegación principal">
-        <a className="portfolio-nav-link" href="#github-projects">Proyectos</a>
-        <a
-          className="portfolio-nav-link portfolio-nav-work"
-          href="https://joyeriaalesspina.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Trabajo <span aria-hidden="true">↗</span>
-        </a>
-      </nav>
       <Hero />
       <Projects />
       <About />
@@ -208,13 +197,13 @@ function Projects() {
       <div className="section-heading">
         <div>
           <p className="eyebrow section-index"><span>01</span> / Mi trabajo</p>
-          <h2 id="projects-title">Mis proyectos<span className="title-dot">.</span></h2>
+          <h2 id="projects-title">Trabajo<span className="title-dot">.</span></h2>
         </div>
-        <p className="section-aside">Desarrollo web, videojuegos, gráficos y programación.</p>
+        <p className="section-aside">Diseño y desarrollo de sitios web para marcas.</p>
       </div>
 
       {manualProjects.map((project, index) => (
-        <article className="project-card" key={project._meta.path}>
+        <article className="project-card" key={project._meta.path} id={project.title === 'Joyería Aless Pina' ? 'trabajo' : undefined}>
           <figure className="project-visual">
             <div className="project-browser">
               <div className="browser-bar">
@@ -246,7 +235,7 @@ function Projects() {
         <div className="github-projects-heading">
           <div>
             <p className="eyebrow project-index">Repositorio personal</p>
-            <h3>Explora mi GitHub<span className="title-dot">.</span></h3>
+            <h3>Proyectos de GitHub<span className="title-dot">.</span></h3>
           </div>
           <a className="project-link" href="https://github.com/Sophiaapina" target="_blank" rel="noopener noreferrer">Ver perfil completo <ArrowUpRight size={17} /></a>
         </div>

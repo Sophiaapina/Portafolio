@@ -11,14 +11,46 @@ type GitHubRepo = {
   id: number
   name: string
   html_url: string
+  default_branch: string
   description: string | null
   language: string | null
   topics?: string[]
   homepage: string | null
   fork: boolean
   archived: boolean
+  isCollaborative?: boolean
+  deploymentUrl?: string
 }
 
+const collaborativeRepos: GitHubRepo[] = [
+  {
+    id: -1,
+    name: 'SG1_Team1',
+    html_url: 'https://github.com/sarreolam/SG1_Team1',
+    default_branch: 'main',
+    description: 'Proyecto colaborativo desarrollado en equipo.',
+    language: null,
+    topics: ['colaborativo'],
+    homepage: null,
+    fork: false,
+    archived: false,
+    isCollaborative: true,
+    deploymentUrl: 'https://github.com/sarreolam/SG1_Team1/deployments/github-pages',
+  },
+  {
+    id: -2,
+    name: 'ACG_Shaders_ShowRoom',
+    html_url: 'https://github.com/Santos-OK/ACG_Shaders_ShowRoom',
+    default_branch: 'main',
+    description: 'Proyecto colaborativo en Unity enfocado en shaders y gráficos computacionales.',
+    language: 'ShaderLab',
+    topics: ['colaborativo', 'unity', 'shaders', 'gráficos 3D'],
+    homepage: null,
+    fork: false,
+    archived: false,
+    isCollaborative: true,
+  },
+]
 type ProjectCategory = 'all' | 'web' | 'games' | 'graphics' | 'programming'
 
 function getRepoCategory(repo: GitHubRepo): ProjectCategory {
@@ -80,6 +112,41 @@ function Hero() {
   )
 }
 
+
+const repoCoverPaths: Record<string, string> = {
+  '-Golang-Gin-API': 'local:img/projects/golang-api.svg',
+  'GeneraQR': 'local:img/projects/generaqr.svg',
+  'Multimedios': 'Classwork/Classwork01/Drawing.png',
+  'Paralelo': 'local:img/projects/paralelo.svg',
+  'Portafolio': 'public/img/codigo-editorial.png',
+  'Raytracer': 'src/up/isgc/edu/progress/cinematic_render_4k.png',
+  'Simulacion-Grafica': 'Basics/Results.png',
+  'Starfall': 'local:img/projects/starfall.svg',
+  'wb-container-SophiaFrias': 'design/desktop-design.jpg',
+  'SG1_Team1': 'local:img/projects/colaborativo.svg',
+  'ACG_Shaders_ShowRoom': 'local:img/projects/shaders-showroom.svg',
+}
+
+const repoLiveUrls: Record<string, string> = {
+  Starfall: 'https://sophiaapina.github.io/Starfall/',
+  Portafolio: 'https://sophiaapina.github.io/Portafolio/',
+  'wb-container-SophiaFrias': 'https://sophiaapina.github.io/wb-container-SophiaFrias/',
+}
+
+function repoLiveUrl(repo: GitHubRepo): string | undefined {
+  return repo.homepage || repoLiveUrls[repo.name]
+}
+
+function repoCoverUrl(repo: GitHubRepo): string {
+  const path = repoCoverPaths[repo.name]
+  if (!path) return ''
+  if (path.startsWith('local:')) {
+    return `${import.meta.env.BASE_URL}${path.slice(6)}`
+  }
+  const owner = repo.name === 'ACG_Shaders_ShowRoom' ? 'Santos-OK' :
+    repo.name === 'SG1_Team1' ? 'sarreolam' : 'Sophiaapina'
+  return `https://raw.githubusercontent.com/${owner}/${repo.name}/${repo.default_branch}/${path}`
+}
 function Projects() {
   const manualProjects = [...allProjects].sort(
     (a, b) => a.order - b.order || a.title.localeCompare(b.title, 'es')
@@ -100,7 +167,7 @@ function Projects() {
         return response.json()
       })
       .then((data: GitHubRepo[]) => {
-        if (active) setRepos(data)
+        if (active) setRepos([...data, ...collaborativeRepos])
       })
       .catch(() => {
         if (active) setError(true)
@@ -164,7 +231,7 @@ function Projects() {
         </article>
       ))}
 
-      <div className="github-projects">
+      <div className="github-projects" id="github-projects">
         <div className="github-projects-heading">
           <div>
             <p className="eyebrow project-index">Repositorio personal</p>
@@ -193,9 +260,27 @@ function Projects() {
               <div className="repo-grid">
                 {filteredRepos.map((repo) => (
                   <article className="repo-card" key={repo.id}>
+                  <a
+                    className="repo-cover-link"
+                    href={repoLiveUrl(repo) || repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Abrir proyecto ${repo.name}`}
+                  >
+                    <img
+                    className="repo-cover"
+                    src={repoCoverUrl(repo)}
+                    alt={`Vista previa de ${repo.name}`}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.style.display = 'none'
+                    }}
+                  />
+                  </a>
                     <div className="repo-card-top">
                       <CodeXml size={23} />
                       <span className="repo-category">{filters.find((f) => f.value === getRepoCategory(repo))?.label}</span>
+                      {repo.isCollaborative && <span className="repo-collab-label">Colaborativo</span>}
                     </div>
                     <h4>{repo.name.replace(/[-_]/g, ' ')}</h4>
                     <p className="repo-description">{repo.description || 'Proyecto de desarrollo disponible en GitHub.'}</p>
@@ -207,7 +292,16 @@ function Projects() {
                     </div>
                     <div className="repo-links">
                       <a href={repo.html_url} target="_blank" rel="noopener noreferrer">Ver repositorio <ArrowUpRight size={16} /></a>
-                      {repo.homepage && <a href={repo.homepage} target="_blank" rel="noopener noreferrer">Ver proyecto <Globe size={15} /></a>}
+                      {repoLiveUrl(repo) && (
+                        <a href={repoLiveUrl(repo)} target="_blank" rel="noopener noreferrer">
+                          {repo.name === 'Starfall' ? 'Jugar proyecto' : 'Ver proyecto'} <Globe size={15} />
+                        </a>
+                      )}
+                      {repo.deploymentUrl && (
+                        <a href={repo.deploymentUrl} target="_blank" rel="noopener noreferrer">
+                          Ver despliegue <Globe size={15} />
+                        </a>
+                      )}
                     </div>
                   </article>
                 ))}
@@ -226,17 +320,19 @@ function About() {
       <div className="about-intro">
         <p className="eyebrow section-index"><span>02</span> / Sobre mí</p>
         <h2 id="about-title">Hola, soy <em>Sophia<span className="title-dot">.</span></em></h2>
-        <p>Soy ingeniera en sistemas y me gusta llevar ideas a la web. Este portafolio reúne las páginas que he creado y me permite compartir lo que hago a través de cada proyecto.</p>
+        <p>Soy estudiante de Ingeniería en Sistemas y Gráficas Computacionales. Me apasiona explorar distintas áreas de la tecnología y transformar ideas en proyectos funcionales.</p>
+        <p>He trabajado en proyectos de desarrollo web, programación, videojuegos, simulación y gráficos computacionales. Me gusta aprender nuevas herramientas, experimentar con diferentes tecnologías y encontrar soluciones creativas a distintos retos.</p>
+        <p>Este portafolio reúne algunos de mis proyectos personales y académicos, mostrando mi experiencia y evolución en distintas áreas del desarrollo tecnológico.</p>
       </div>
       <div className="about-card">
         <div className="about-card-header">
           <span className="about-icon"><CodeXml size={23} aria-hidden="true" /></span>
-          <p className="eyebrow">Ficha personal</p>
+          <p className="eyebrow">Perfil profesional</p>
         </div>
         <dl className="about-facts">
-          <div><dt>Profesión</dt><dd>{site.role}</dd></div>
-          <div><dt>Edad</dt><dd>{site.age} años</dd></div>
-          <div><dt>Cumpleaños</dt><dd>{site.birthday}</dd></div>
+          <div><dt>Formación</dt><dd>Ingeniería en Sistemas y Gráficas Computacionales</dd></div>
+          <div><dt>Áreas</dt><dd>Desarrollo web, programación y videojuegos</dd></div>
+          <div><dt>Intereses</dt><dd>Simulación, gráficos y experiencias interactivas</dd></div>
         </dl>
       </div>
     </section>
@@ -249,7 +345,7 @@ function Contact() {
       <div className="contact-intro">
         <p className="eyebrow section-index"><span>03</span> / Contacto</p>
         <h2 id="contact-title">Hablemos<span>.</span></h2>
-        <p>Si tienes un proyecto en mente o quieres conocer más sobre mi trabajo, puedes escribirme o encontrarme en mis perfiles.</p>
+        <p>¿Tienes una idea, un proyecto o una oportunidad de colaboración? Me gustaría conocerla. Puedes contactarme por correo electrónico o encontrarme en mis perfiles profesionales.</p>
       </div>
       <ul className="contact-list">
         {profiles.map(({ title, detail, href, icon: Icon }) => {

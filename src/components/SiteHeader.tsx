@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, CodeXml } from 'lucide-react'
+import { CodeXml } from 'lucide-react'
 import { site } from '../lib/site'
 
 const sections = [
-  { id: 'proyectos', label: 'Proyectos' },
+  { id: 'github-projects', label: 'Proyectos' },
+  { id: 'proyectos', label: 'Trabajo' },
   { id: 'sobre-mi', label: 'Sobre mí' },
   { id: 'contacto', label: 'Contacto' },
 ]
@@ -21,9 +22,6 @@ export function SiteHeader() {
             <Link key={id} to="/" hash={id}>{label}</Link>
           ))}
         </nav>
-        <a className="header-social" href={site.github} target="_blank" rel="noopener noreferrer">
-          GitHub <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
       </div>
     </header>
   )
