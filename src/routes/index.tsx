@@ -1,9 +1,34 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useEffect, useMemo, useState } from 'react'
 import { allProjects } from 'content-collections'
 import { ArrowDown, ArrowUpRight, AtSign, CodeXml, Globe, Mail, Phone } from 'lucide-react'
 import { imageUrl, site } from '../lib/site'
 
 export const Route = createFileRoute('/')({ component: PortfolioHome })
+
+
+type GitHubRepo = {
+  id: number
+  name: string
+  html_url: string
+  description: string | null
+  language: string | null
+  topics?: string[]
+  homepage: string | null
+  fork: boolean
+  archived: boolean
+}
+
+type ProjectCategory = 'all' | 'web' | 'games' | 'graphics' | 'programming'
+
+function getRepoCategory(repo: GitHubRepo): ProjectCategory {
+  const info = [repo.name, repo.description ?? '', repo.language ?? '', ...(repo.topics ?? [])].join(' ').toLowerCase()
+  if (/ray.?trac|shader|render|3d|opengl|graphics|grafic/.test(info)) return 'graphics'
+  if (/game|juego|unity|godot|starfall|unreal|videojuego/.test(info)) return 'games'
+  if (/web|shopify|ecommerce|portfolio|portafolio|website|sitio|landing|react|vite|html|css/.test(info)) return 'web'
+  return 'programming'
+}
+
 
 const heroArt = '/img/codigo-editorial.png'
 
@@ -56,70 +81,141 @@ function Hero() {
 }
 
 function Projects() {
-  const projects = [...allProjects].sort((first, second) => first.order - second.order || first.title.localeCompare(second.title, 'es'))
+  const manualProjects = [...allProjects].sort(
+    (a, b) => a.order - b.order || a.title.localeCompare(b.title, 'es')
+  )
+  const [repos, setRepos] = useState<GitHubRepo[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [category, setCategory] = useState<ProjectCategory>('all')
+  const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    let active = true
+    fetch('https://api.github.com/users/Sophiaapina/repos?per_page=100&sort=updated&type=owner', {
+      headers: { Accept: 'application/vnd.github+json' },
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('GitHub API error')
+        return response.json()
+      })
+      .then((data: GitHubRepo[]) => {
+        if (active) setRepos(data)
+      })
+      .catch(() => {
+        if (active) setError(true)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => { active = false }
+  }, [])
+
+  const filteredRepos = useMemo(() => repos.filter((repo) => {
+    const matchesCategory = category === 'all' || getRepoCategory(repo) === category
+    const searchable = [repo.name, repo.description ?? '', repo.language ?? '', ...(repo.topics ?? [])].join(' ').toLowerCase()
+    return matchesCategory && searchable.includes(search.toLowerCase())
+  }), [repos, category, search])
+
+  const filters: { label: string; value: ProjectCategory }[] = [
+    { label: 'Todos', value: 'all' },
+    { label: 'Desarrollo web', value: 'web' },
+    { label: 'Videojuegos', value: 'games' },
+    { label: 'Gráficos 3D', value: 'graphics' },
+    { label: 'Programación', value: 'programming' },
+  ]
 
   return (
     <section className="section projects" id="proyectos" aria-labelledby="projects-title">
       <div className="section-heading">
         <div>
           <p className="eyebrow section-index"><span>01</span> / Mi trabajo</p>
-          <h2 id="projects-title">Proyectos web<span className="title-dot">.</span></h2>
+          <h2 id="projects-title">Mis proyectos<span className="title-dot">.</span></h2>
         </div>
-        <p className="section-aside">Una selección de los sitios que he creado.</p>
+        <p className="section-aside">Desarrollo web, videojuegos, gráficos y programación.</p>
       </div>
-      {projects.length ? (
-        <div className="project-list">
-          {projects.map((project, index) => (
-            <article className="project-card" key={project._meta.path}>
-              <figure className="project-visual">
-                <div className="project-browser">
-                  <div className="browser-bar" aria-hidden="true">
-                    <span className="browser-dots"><i /><i /><i /></span>
-                    <span className="browser-domain"><Globe size={12} /> {project.liveUrl ? new URL(project.liveUrl).hostname : project.title}</span>
-                  </div>
-                  {project.image ? (
-                    <img
-                      className="project-image"
-                      src={imageUrl(project.image, 980)}
-                      srcSet={import.meta.env.DEV ? undefined : `${imageUrl(project.image, 560)} 560w, ${imageUrl(project.image, 980)} 980w`}
-                      sizes="(max-width: 740px) calc(100vw - 68px), 590px"
-                      alt={project.imageAlt ?? ''}
-                      width="1376"
-                      height="768"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : <div className="project-image project-image-empty" aria-hidden="true"><CodeXml size={56} /></div>}
-                </div>
-                {project.imageCaption && <figcaption className="image-caption eyebrow">{project.imageCaption}</figcaption>}
-              </figure>
-              <div className="project-details">
-                <p className="eyebrow project-index">Proyecto {String(index + 1).padStart(2, '0')}</p>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                {project.html && <div className="project-notes" dangerouslySetInnerHTML={{ __html: project.html }} />}
-                {!!project.tags.length && (
-                  <ul className="tag-list" aria-label="Categorías">
-                    {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
-                  </ul>
-                )}
-                <div className="project-links">
-                  {project.liveUrl && (
-                    <a className="project-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                      Visitar sitio web <ArrowUpRight size={18} aria-hidden="true" />
-                    </a>
-                  )}
-                  {project.github && (
-                    <a className="project-link" href={project.github} target="_blank" rel="noopener noreferrer">
-                      Ver código <ArrowUpRight size={18} aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
+
+      {manualProjects.map((project, index) => (
+        <article className="project-card" key={project._meta.path}>
+          <figure className="project-visual">
+            <div className="project-browser">
+              <div className="browser-bar">
+                <span className="browser-dots"><i /><i /><i /></span>
+                <span className="browser-domain"><Globe size={12} /> {project.title}</span>
               </div>
-            </article>
+              {project.image ? (
+                <img className="project-image" src={imageUrl(project.image, 980)} alt={project.imageAlt ?? ''} loading="lazy" />
+              ) : (
+                <div className="project-image project-image-empty"><CodeXml size={56} /></div>
+              )}
+            </div>
+            {project.imageCaption && <figcaption className="image-caption eyebrow">{project.imageCaption}</figcaption>}
+          </figure>
+          <div className="project-details">
+            <p className="eyebrow project-index">Proyecto destacado {String(index + 1).padStart(2, '0')}</p>
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            {!!project.tags.length && <ul className="tag-list">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>}
+            <div className="project-links">
+              {project.liveUrl && <a className="project-link" href={project.liveUrl} target="_blank" rel="noopener noreferrer">Visitar sitio web <ArrowUpRight size={18} /></a>}
+              {project.github && <a className="project-link" href={project.github} target="_blank" rel="noopener noreferrer">Ver código <ArrowUpRight size={18} /></a>}
+            </div>
+          </div>
+        </article>
+      ))}
+
+      <div className="github-projects">
+        <div className="github-projects-heading">
+          <div>
+            <p className="eyebrow project-index">Repositorio personal</p>
+            <h3>Explora mi GitHub<span className="title-dot">.</span></h3>
+          </div>
+          <a className="project-link" href="https://github.com/Sophiaapina" target="_blank" rel="noopener noreferrer">Ver perfil completo <ArrowUpRight size={17} /></a>
+        </div>
+
+        <input className="repo-search" type="search" placeholder="Buscar proyectos por nombre, lenguaje o tecnología..." value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Buscar proyectos" />
+
+        <div className="repo-filters" aria-label="Filtrar proyectos">
+          {filters.map((filter) => (
+            <button key={filter.value} type="button" className={category === filter.value ? 'repo-filter active' : 'repo-filter'} aria-pressed={category === filter.value} onClick={() => setCategory(filter.value)}>
+              {filter.label}
+            </button>
           ))}
         </div>
-      ) : <p className="project-empty">Todavía no hay proyectos publicados.</p>}
+
+        {loading && <p className="project-empty">Cargando mis proyectos de GitHub...</p>}
+        {error && <p className="project-empty">No se pudieron cargar los repositorios. Consulta mi <a href="https://github.com/Sophiaapina" target="_blank" rel="noopener noreferrer">perfil de GitHub</a>.</p>}
+
+        {!loading && !error && (
+          <>
+            <p className="repo-count">{filteredRepos.length} proyectos encontrados</p>
+            {filteredRepos.length ? (
+              <div className="repo-grid">
+                {filteredRepos.map((repo) => (
+                  <article className="repo-card" key={repo.id}>
+                    <div className="repo-card-top">
+                      <CodeXml size={23} />
+                      <span className="repo-category">{filters.find((f) => f.value === getRepoCategory(repo))?.label}</span>
+                    </div>
+                    <h4>{repo.name.replace(/[-_]/g, ' ')}</h4>
+                    <p className="repo-description">{repo.description || 'Proyecto de desarrollo disponible en GitHub.'}</p>
+                    <div className="repo-tags">
+                      {repo.language && <span>{repo.language}</span>}
+                      {(repo.topics ?? []).slice(0, 3).map((topic) => <span key={topic}>{topic}</span>)}
+                      {repo.fork && <span>Fork</span>}
+                      {repo.archived && <span>Archivado</span>}
+                    </div>
+                    <div className="repo-links">
+                      <a href={repo.html_url} target="_blank" rel="noopener noreferrer">Ver repositorio <ArrowUpRight size={16} /></a>
+                      {repo.homepage && <a href={repo.homepage} target="_blank" rel="noopener noreferrer">Ver proyecto <Globe size={15} /></a>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : <p className="project-empty">No encontramos proyectos con esos filtros.</p>}
+          </>
+        )}
+      </div>
     </section>
   )
 }
