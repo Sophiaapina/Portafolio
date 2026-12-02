@@ -36,7 +36,7 @@ jobs:
         run: pnpm install --frozen-lockfile --config.minimum-release-age=0
 
       - name: Build static site
-        run: pnpm build
+        run: pnpm --config.minimum-release-age=0 build
 
       - name: Add 404 fallback
         run: cp dist/client/index.html dist/client/404.html

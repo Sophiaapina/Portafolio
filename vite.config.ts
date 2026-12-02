@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 import contentCollections from '@content-collections/vite'
 
 const config = defineConfig({
-  base: '/',
+  base: '/Portafolio/',
   resolve: { tsconfigPaths: true },
   plugins: [
     contentCollections(),
