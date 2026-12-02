@@ -12,8 +12,9 @@ export const site = {
   github: 'https://github.com/Sophiaapina',
   linkedin: 'https://www.linkedin.com/in/sophia-alessandra-frias-pi%C3%B1a-5a7383232/',
 }
-
 export function imageUrl(path: string, _width: number) {
-  // GitHub Pages serves the original public asset; no Netlify image proxy is used.
-  return path
+  if (/^https?:\/\//i.test(path)) return path
+
+  const cleanPath = path.replace(/^\/+/, '')
+  return `${import.meta.env.BASE_URL}${cleanPath}`
 }
