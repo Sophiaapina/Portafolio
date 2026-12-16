@@ -125,7 +125,7 @@ const repoCoverPaths: Record<string, string> = {
   'wb-container-SophiaFrias': 'design/desktop-design.jpg',
   'SG1_Team1': 'local:img/projects/colaborativo.svg',
   'ACG_Shaders_ShowRoom': 'local:img/projects/shaders-showroom.svg',
-  'Loteria': 'local:img/projects/100-pinas-dijeron.svg',
+  '100-pinas-dijeron': 'local:img/projects/100-pinas-dijeron.svg',
   'pinas-family-awards': 'local:img/projects/pinas-family-awards.svg',
 }
 
@@ -133,7 +133,7 @@ const repoLiveUrls: Record<string, string> = {
   Starfall: 'https://sophiaapina.github.io/Starfall/',
   Portafolio: 'https://sophiaapina.github.io/Portafolio/',
   'wb-container-SophiaFrias': 'https://sophiaapina.github.io/wb-container-SophiaFrias/',
-  'Loteria': 'https://sophiaapina.github.io/Loteria/',
+  '100-pinas-dijeron': 'https://sophiaapina.github.io/100-pinas-dijeron/',
   'pinas-family-awards': 'https://sophiaapina.github.io/pinas-family-awards/',
 }
 
@@ -297,7 +297,7 @@ function Projects() {
                       <a href={repo.html_url} target="_blank" rel="noopener noreferrer">Ver repositorio <ArrowUpRight size={16} /></a>
                       {repoLiveUrl(repo) && (
                         <a href={repoLiveUrl(repo)} target="_blank" rel="noopener noreferrer">
-                          {['Starfall', 'Loteria'].includes(repo.name) ? 'Jugar proyecto' : 'Ver proyecto'} <Globe size={15} />
+                          {['Starfall', '100-pinas-dijeron'].includes(repo.name) ? 'Jugar proyecto' : 'Ver proyecto'} <Globe size={15} />
                         </a>
                       )}
                       {repo.deploymentUrl && (
